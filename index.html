@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduSync Pro — Quản lý Lớp học Thông minh</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS & RESET
+   ============================================================ */
+:root {
+  --bg:        #F5F6FA;
+  --surface:   #FFFFFF;
+  --surface2:  #F0F2F8;
+  --sidebar:   #1B2A4A;
+  --primary:   #2563EB;
+  --primary-d: #1D4ED8;
+  --accent:    #0EA5E9;
+  --green:     #16A34A;
+  --green-lt:  #DCFCE7;
+  --red:       #DC2626;
+  --red-lt:    #FEE2E2;
+  --amber:     #D97706;
+  --amber-lt:  #FEF3C7;
+  --purple:    #7C3AED;
+  --purple-lt: #EDE9FE;
+  --text:      #111827;
+  --text2:     #374151;
+  --muted:     #6B7280;
+  --border:    #E5E7EB;
+  --sh:        0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+  --sh-md:     0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+  --sh-lg:     0 10px 15px rgba(0,0,0,.1),0 4px 6px rgba(0,0,0,.05);
+  --r:         8px;
+  --rl:        14px;
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  font-size:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;}
+
+/* ── SCREEN SYSTEM ── */
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+#sc-login{
+  align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#1B2A4A 0%,#243660 55%,#1e3a6e 100%);
+  position:relative;overflow:hidden;
+}
+#sc-login::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 20% 80%,rgba(37,99,235,.18) 0%,transparent 55%),
+             radial-gradient(circle at 80% 20%,rgba(14,165,233,.14) 0%,transparent 55%);
+}
+.login-card{
+  background:var(--surface);border-radius:20px;
+  padding:46px 42px 38px;width:440px;max-width:94vw;
+  box-shadow:0 25px 60px rgba(0,0,0,.38);
+  position:relative;z-index:1;
+}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:34px;}
+.brand-icon{
+  width:48px;height:48px;border-radius:14px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;box-shadow:0 4px 14px rgba(37,99,235,.4);
+}
+.brand-text h1{font-size:20px;font-weight:700;}
+.brand-text p{font-size:12px;color:var(--muted);font-weight:500;}
+.login-title{font-size:26px;font-weight:700;margin-bottom:6px;}
+.login-sub{color:var(--muted);font-size:13px;margin-bottom:26px;line-height:1.6;}
+.field{margin-bottom:16px;}
+.flbl{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;}
+.field input,.field select{
+  width:100%;padding:12px 14px;border-radius:var(--r);
+  border:1.5px solid var(--border);background:var(--bg);
+  font-size:14px;color:var(--text);transition:border-color .2s,box-shadow .2s;
+  outline:none;appearance:none;
+}
+.field input:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.btn-login{
+  width:100%;padding:14px;border:none;border-radius:var(--r);
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  color:#fff;font-size:15px;font-weight:700;
+  box-shadow:0 4px 14px rgba(37,99,235,.4);
+  transition:transform .15s,box-shadow .15s;margin-top:4px;
+}
+.btn-login:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(37,99,235,.5);}
+.login-hint{
+  text-align:center;margin-top:14px;font-size:12px;color:var(--muted);
+  background:var(--bg);border-radius:var(--r);padding:10px;border:1px dashed var(--border);
+}
+
+/* ============================================================
+   APP TOPBAR
+   ============================================================ */
+.app-topbar{
+  background:var(--sidebar);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;height:56px;flex-shrink:0;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.tl{display:flex;align-items:center;gap:14px;}
+.tb-brand{display:flex;align-items:center;gap:10px;}
+.tb-logo{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.tb-brand strong{font-size:15px;font-weight:700;}
+.tb-sep{width:1px;height:22px;background:rgba(255,255,255,.15);}
+.tb-ctx{font-size:13px;color:rgba(255,255,255,.7);}
+.tb-ctx span{color:#fff;font-weight:600;}
+.tr{display:flex;align-items:center;gap:10px;}
+.tb-time{
+  font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;
+  background:rgba(255,255,255,.1);padding:5px 12px;border-radius:20px;
+}
+.tb-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:13px;border:2px solid rgba(255,255,255,.3);
+}
+.btn-out{
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.8);padding:6px 14px;border-radius:6px;
+  font-size:12px;font-weight:600;transition:all .15s;
+}
+.btn-out:hover{background:rgba(255,255,255,.18);color:#fff;}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+#sc-dashboard{flex-direction:column;}
+.dash-body{flex:1;overflow-y:auto;padding:22px;}
+.dash-grid{display:grid;grid-template-columns:1fr 340px;gap:18px;max-width:1100px;}
+@media(max-width:800px){.dash-grid{grid-template-columns:1fr;}}
+
+.card{
+  background:var(--surface);border-radius:var(--rl);
+  border:1px solid var(--border);box-shadow:var(--sh);overflow:hidden;
+}
+.card-hdr{
+  padding:14px 18px 12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-hdr h3{font-size:14px;font-weight:700;}
+.cbadge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em;}
+.cb-live{background:var(--green-lt);color:var(--green);}
+.cb-day{background:#EFF6FF;color:var(--primary);}
+.card-body{padding:18px;}
+
+.hero{
+  background:linear-gradient(135deg,var(--primary) 0%,#1D4ED8 100%);
+  border-radius:var(--rl);padding:22px;color:#fff;margin-bottom:18px;
+  box-shadow:0 4px 14px rgba(37,99,235,.3);
+}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.18);border-radius:20px;
+  padding:4px 12px;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;
+}
+.hdot{
+  width:7px;height:7px;border-radius:50%;background:#4ade80;
+  box-shadow:0 0 0 3px rgba(74,222,128,.3);animation:blink 2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.hero h3{font-size:20px;font-weight:800;margin-bottom:3px;}
+.hero .h-lesson{font-size:13px;font-weight:600;opacity:.9;margin-bottom:2px;}
+.hero .h-curric{font-size:11px;opacity:.7;margin-bottom:16px;}
+.hero-meta{display:flex;gap:18px;margin-bottom:16px;flex-wrap:wrap;}
+.hm-item{font-size:11px;opacity:.8;}
+.hm-item strong{font-size:14px;font-weight:700;opacity:1;display:block;color:#fff;}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.btn-h{padding:10px 18px;border-radius:var(--r);border:none;font-size:13px;font-weight:700;transition:all .15s;cursor:pointer;}
+.bh-pri{background:#fff;color:var(--primary);}
+.bh-pri:hover{background:#EFF6FF;}
+.bh-out{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);}
+.bh-out:hover{background:rgba(255,255,255,.22);}
+
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px;}
+.st-tile{background:var(--bg);border-radius:var(--r);padding:13px;border:1px solid var(--border);}
+.st-tile .sv{font-size:24px;font-weight:800;}
+.st-tile .sl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:2px;}
+
+.sched-list{display:flex;flex-direction:column;gap:2px;}
+.sched-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:var(--r);transition:background .15s;}
+.sched-item:hover{background:var(--bg);}
+.sched-item.active{background:#EFF6FF;}
+.sdot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.sdot-live{background:var(--green);box-shadow:0 0 0 3px var(--green-lt);}
+.sdot-past{background:#D1D5DB;}
+.sdot-next{background:var(--amber);}
+.si-info{flex:1;}
+.si-info strong{font-size:13px;display:block;}
+.si-info small{font-size:11px;color:var(--muted);}
+.si-time{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+/* ============================================================
+   CLASSROOM SCREEN
+   ============================================================ */
+#sc-classroom{flex-direction:column;}
+.cls-hdr{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:11px 18px;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;box-shadow:var(--sh);
+}
+.ch-info h2{font-size:15px;font-weight:800;}
+.ch-info .ch-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.ch-info .ch-lesson{font-size:11px;color:var(--primary);font-weight:600;margin-top:1px;}
+.att-chips{display:flex;gap:7px;flex-wrap:wrap;}
+.chip{display:flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;font-size:12px;font-weight:700;}
+.chip-p{background:var(--green-lt);color:var(--green);}
+.chip-a{background:var(--red-lt);color:var(--red);}
+.chip-n{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+
+.cls-body{flex:1;overflow-y:auto;padding:14px 18px;background:var(--bg);}
+.board-row{
+  max-width:980px;margin:0 auto 14px;
+  background:linear-gradient(180deg,#e8eefd 0%,#f0f4ff 100%);
+  border:2px solid #c7d4f5;border-radius:9px;padding:8px 18px;
+  text-align:center;font-size:12px;font-weight:700;
+  color:#3b5bdb;letter-spacing:.1em;text-transform:uppercase;
+}
+.cls-floor{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 26px 1fr;gap:0;}
+.seat-block{display:flex;flex-direction:column;gap:7px;}
+.seat-row{display:flex;gap:7px;}
+.aisle{display:flex;align-items:center;justify-content:center;}
+.aisle-line{width:2px;height:100%;background:var(--border);border-radius:1px;}
+
+.seat-card{
+  flex:1;min-width:0;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:8px;padding:7px 5px;text-align:center;cursor:pointer;
+  transition:all .15s;position:relative;
+  display:flex;flex-direction:column;align-items:center;
+  min-height:66px;justify-content:center;
+}
+.seat-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:var(--primary);}
+
+/* Màu theo trạng thái điểm danh */
+.seat-card.present{border-color:#86efac;background:#f0fdf4;}
+.seat-card.absent{border-color:#fca5a5;background:#fff5f5;opacity:.85;}
+.seat-card.scanning{animation:scanP .8s ease-in-out infinite;border-color:var(--primary);}
+@keyframes scanP{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,.25);}50%{box-shadow:0 0 0 5px rgba(37,99,235,0);}}
+
+/* Màu viền theo chức vụ — hiển thị trên góc trên trái ô chỗ ngồi */
+.seat-card.role-leader{box-shadow:0 0 0 2px var(--amber), var(--sh);}
+.seat-card.role-leader .seat-role-badge{background:var(--amber-lt);color:var(--amber);}
+.seat-card.role-vice{box-shadow:0 0 0 2px var(--purple), var(--sh);}
+.seat-card.role-vice .seat-role-badge{background:var(--purple-lt);color:var(--purple);}
+
+/* Badge chức vụ nhỏ trong ô ghế */
+.seat-role-badge{
+  position:absolute;top:3px;left:3px;
+  font-size:7px;font-weight:800;padding:1px 5px;border-radius:4px;
+  text-transform:uppercase;letter-spacing:.03em;line-height:1.4;
+}
+.seat-ind{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;}
+.si-present{background:var(--green);}
+.si-absent{background:var(--red);}
+.si-pending{background:#D1D5DB;}
+.seat-av{
+  width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;margin-bottom:4px;flex-shrink:0;
+}
+.seat-name{font-size:9px;font-weight:600;color:var(--text2);line-height:1.2;word-break:break-word;}
+.seat-no{font-size:8px;color:var(--muted);}
+
+.teacher-desk{
+  max-width:980px;margin:12px auto 0;
+  background:#f8f4e8;border:1.5px solid #e2c97e;
+  border-radius:8px;padding:7px 18px;text-align:center;
+  font-size:11px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:.08em;
+}
+.cls-toolbar{
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:11px 18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+  box-shadow:0 -2px 8px rgba(0,0,0,.04);
+}
+.btn-tool{
+  padding:11px 18px;border-radius:var(--r);
+  font-size:13px;font-weight:700;border:none;transition:all .15s;
+  display:flex;align-items:center;gap:6px;
+}
+.bt-scan{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3);}
+.bt-scan:hover{background:var(--primary-d);transform:translateY(-1px);}
+.bt-sec{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.bt-sec:hover{border-color:var(--primary);color:var(--primary);}
+.bt-back{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.bt-back:hover{color:var(--text);}
+
+/* Danh sách học sinh panel */
+.student-list-panel{
+  background:var(--surface);border-radius:var(--rl);
+  border:1px solid var(--border);box-shadow:var(--sh);
+  margin-top:16px;max-width:980px;margin-left:auto;margin-right:auto;
+  overflow:hidden;
+}
+.slp-hdr{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.slp-hdr h4{font-size:13px;font-weight:700;}
+.slp-table{width:100%;border-collapse:collapse;}
+.slp-table th{
+  background:var(--surface2);padding:9px 12px;
+  text-align:left;font-size:11px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.04em;
+  border-bottom:1px solid var(--border);
+}
+.slp-table td{
+  padding:9px 12px;border-bottom:1px solid var(--border);
+  font-size:12px;vertical-align:middle;
+}
+.slp-table tr:last-child td{border:none;}
+.slp-table tr:hover td{background:var(--bg);cursor:pointer;}
+.stu-mini-av{
+  width:28px;height:28px;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;margin-right:8px;vertical-align:middle;
+}
+.score-pill{
+  display:inline-block;font-size:11px;font-weight:700;
+  padding:2px 8px;border-radius:20px;
+}
+.sp-good{background:var(--green-lt);color:var(--green);}
+.sp-mid{background:var(--amber-lt);color:var(--amber);}
+.sp-poor{background:var(--red-lt);color:var(--red);}
+.sp-none{background:var(--surface2);color:var(--muted);}
+.att-dot-sm{
+  width:8px;height:8px;border-radius:50%;display:inline-block;
+  margin-right:4px;vertical-align:middle;
+}
+
+/* ============================================================
+   MODALS
+   ============================================================ */
+.overlay{
+  display:none;position:fixed;inset:0;z-index:900;
+  background:rgba(17,24,39,.52);backdrop-filter:blur(3px);
+  align-items:center;justify-content:center;padding:16px;
+}
+.overlay.open{display:flex;}
+.modal{
+  background:var(--surface);border-radius:var(--rl);
+  border:1px solid var(--border);box-shadow:var(--sh-lg);
+  width:100%;max-height:88vh;overflow-y:auto;
+}
+.modal-hdr{
+  padding:18px 20px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;gap:13px;
+  position:sticky;top:0;background:var(--surface);z-index:1;
+}
+.mhdr-icon{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.mhdr-info h2{font-size:16px;font-weight:800;}
+.mhdr-info p{font-size:12px;color:var(--muted);margin-top:2px;}
+.modal-body{padding:18px 20px;}
+.modal-foot{
+  padding:13px 20px;border-top:1px solid var(--border);
+  display:flex;gap:9px;justify-content:flex-end;
+}
+.btn-mp{padding:10px 20px;border-radius:var(--r);background:var(--primary);color:#fff;border:none;font-size:13px;font-weight:700;transition:all .15s;cursor:pointer;}
+.btn-mp:hover{background:var(--primary-d);}
+.btn-mc{padding:10px 16px;border-radius:var(--r);background:var(--surface2);color:var(--muted);border:1px solid var(--border);font-size:13px;font-weight:600;transition:all .15s;cursor:pointer;}
+.btn-mc:hover{color:var(--text);}
+
+/* Student modal */
+#mo-student{max-width:480px;}
+.stu-top{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;}
+.stu-av{width:52px;height:52px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;}
+.stu-meta h3{font-size:17px;font-weight:800;}
+.stu-meta p{font-size:12px;color:var(--muted);}
+.stu-meta .stu-dob{font-size:11px;color:var(--muted);margin-top:2px;}
+.role-tag{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;}
+.rt-leader{background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;}
+.rt-vice{background:var(--purple-lt);color:var(--purple);border:1px solid #DDD6FE;}
+.rt-normal{background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+
+.sec-ttl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:9px;margin-top:4px;}
+.att-row-m{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+  padding:11px 13px;margin-bottom:14px;
+}
+.att-row-m label{font-size:13px;font-weight:600;}
+.att-btns{display:flex;gap:6px;}
+.att-btn{padding:6px 13px;border-radius:6px;border:none;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;}
+.ab-p{background:var(--green-lt);color:var(--green);}
+.ab-a{background:var(--red-lt);color:var(--red);}
+.ab-p.active{background:var(--green);color:#fff;}
+.ab-a.active{background:var(--red);color:#fff;}
+
+.score-grid{display:flex;flex-direction:column;gap:8px;}
+.score-row{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:10px 13px;
+}
+.score-row label{font-size:13px;font-weight:500;}
+.score-r{display:flex;align-items:center;gap:8px;}
+.sc-disp{
+  width:34px;height:34px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;
+}
+.sc-good{background:var(--green-lt);color:var(--green);}
+.sc-mid{background:var(--amber-lt);color:var(--amber);}
+.sc-poor{background:var(--red-lt);color:var(--red);}
+.sc-none{background:var(--surface2);color:var(--muted);}
+.score-inp{
+  width:68px;padding:8px 10px;border-radius:var(--r);
+  border:1.5px solid var(--border);text-align:center;
+  font-size:14px;font-weight:700;outline:none;background:var(--surface);
+}
+.score-inp:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+
+/* Thông tin mở rộng học sinh */
+.stu-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.stu-info-item{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:9px 12px;}
+.sii-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.sii-value{font-size:13px;font-weight:600;}
+
+.ai-note{background:linear-gradient(135deg,#eff6ff,#f0f9ff);border:1px solid #bfdbfe;border-radius:var(--r);padding:11px 13px;margin-top:12px;}
+.ai-note .an-h{font-size:11px;font-weight:700;color:var(--primary);margin-bottom:3px;}
+.ai-note p{font-size:12px;color:#1e40af;line-height:1.6;}
+
+/* Stats modal */
+#mo-stats{max-width:520px;}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px;}
+.st-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;}
+.st-card .sv{font-size:28px;font-weight:800;}
+.st-card .sl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:3px;}
+.pb-wrap{margin-bottom:14px;}
+.pb-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;}
+.pb-track{height:8px;background:var(--border);border-radius:99px;overflow:hidden;}
+.pb-fill{height:100%;border-radius:99px;transition:width .6s ease;}
+.low-list{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;}
+.ll-hdr{padding:9px 13px;background:var(--red-lt);border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--red);}
+.ll-item{padding:9px 13px;display:flex;justify-content:space-between;border-bottom:1px solid var(--border);font-size:12px;}
+.ll-item:last-child{border:none;}
+.ll-score{font-weight:800;color:var(--red);}
+.ai-insight{background:linear-gradient(135deg,#eff6ff,#f0f9ff);border:1px solid #bfdbfe;border-radius:var(--r);padding:13px;margin-top:14px;}
+.ai-insight h4{font-size:12px;font-weight:800;color:var(--primary);margin-bottom:8px;}
+.ins-item{font-size:12px;color:#1e40af;padding:3px 0;line-height:1.5;}
+.ins-item::before{content:'→ ';font-weight:700;}
+
+/* Lesson modal */
+#mo-lesson{max-width:600px;}
+.ls-sec{margin-bottom:16px;}
+.ls-sec h4{font-size:13px;font-weight:700;color:var(--primary);margin-bottom:7px;padding-bottom:5px;border-bottom:2px solid #dbeafe;}
+.ls-sec p{font-size:13px;color:var(--text2);line-height:1.7;}
+.obj-list li{font-size:13px;color:var(--text2);line-height:1.7;margin-left:18px;}
+.ex-box{background:#F8FAFC;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:var(--r);padding:11px 13px;margin-top:7px;}
+.ex-box .eq{font-size:13px;font-weight:700;margin-bottom:5px;}
+.ex-box .es{font-size:12px;color:var(--muted);line-height:1.7;}
+.lms-note{background:#FFF7ED;border:1px solid #FED7AA;border-radius:var(--r);padding:9px 11px;margin-top:13px;}
+.lms-note p{font-size:11px;color:#92400E;line-height:1.5;}
+
+/* Plan modal */
+#mo-plan{max-width:560px;}
+.plan-phase{display:flex;gap:12px;margin-bottom:13px;}
+.phase-badge{
+  min-width:58px;height:30px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+  flex-shrink:0;margin-top:2px;text-align:center;line-height:1.3;
+}
+.pb-intro{background:#DBEAFE;color:#1D4ED8;}
+.pb-dev{background:#D1FAE5;color:#065F46;}
+.pb-prac{background:var(--purple-lt);color:var(--purple);}
+.pb-close{background:var(--amber-lt);color:#92400E;}
+.pi-info strong{font-size:13px;display:block;}
+.pi-info p{font-size:12px;color:var(--muted);line-height:1.6;margin-top:3px;}
+
+/* Danh sách học sinh modal */
+#mo-stulist{max-width:700px;}
+.sl-table{width:100%;border-collapse:collapse;}
+.sl-table th{
+  background:var(--surface2);padding:9px 11px;text-align:left;
+  font-size:11px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);
+}
+.sl-table td{
+  padding:9px 11px;border-bottom:1px solid var(--border);
+  font-size:12px;vertical-align:middle;
+}
+.sl-table tr:last-child td{border:none;}
+.sl-table tr.clickable:hover td{background:var(--bg);cursor:pointer;}
+
+/* ============================================================
+   AI SCAN OVERLAY
+   ============================================================ */
+#scan-overlay{
+  position:fixed;inset:0;z-index:950;
+  background:rgba(17,24,39,.72);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;flex-direction:column;
+}
+#scan-overlay.open{display:flex;}
+.scan-card{
+  background:var(--surface);border-radius:var(--rl);
+  border:1px solid var(--border);padding:34px 38px;
+  text-align:center;max-width:320px;width:100%;box-shadow:var(--sh-lg);
+}
+.scan-rings{width:70px;height:70px;position:relative;margin:0 auto 18px;}
+.scan-rings::before,.scan-rings::after{
+  content:'';position:absolute;inset:0;border-radius:50%;border:3px solid transparent;
+}
+.scan-rings::before{border-top-color:var(--primary);animation:spin 1s linear infinite;}
+.scan-rings::after{border-top-color:var(--accent);animation:spin .7s linear infinite reverse;inset:8px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.scan-inner{
+  position:absolute;inset:16px;border-radius:50%;
+  background:linear-gradient(135deg,#EFF6FF,#E0F2FE);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.scan-card h3{font-size:16px;font-weight:800;margin-bottom:6px;}
+.scan-card p{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5;}
+.scan-prog{background:var(--border);border-radius:99px;height:6px;overflow:hidden;margin-bottom:10px;}
+.scan-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:99px;transition:width .2s;}
+.scan-step{font-size:11px;color:var(--muted);}
+.scan-rec{margin-top:11px;background:var(--green-lt);border-radius:var(--r);padding:7px 12px;font-size:12px;font-weight:700;color:var(--green);display:none;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(8px);
+  background:var(--text);color:#fff;border-radius:99px;
+  padding:11px 22px;font-size:13px;font-weight:600;
+  box-shadow:0 4px 20px rgba(0,0,0,.25);z-index:9999;
+  opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.success{background:var(--green);}
+.toast.info{background:var(--primary);}
+.toast.warn{background:var(--amber);}
+</style>
+</head>
+<body>
+
+<!-- =============================================
+     MÀNG HÌNH ĐĂNG NHẬP
+     ============================================= -->
+<section id="sc-login" class="screen active">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-icon">🎓</div>
+      <div class="brand-text">
+        <h1>EduSync Pro</h1>
+        <p>Hệ thống Quản lý Lớp học Thông minh</p>
+      </div>
+    </div>
+    <h2 class="login-title">Đăng nhập</h2>
+    <p class="login-sub">Nhập thông tin để truy cập vào bảng điều khiển quản lý lớp học của bạn.</p>
+    <div class="field">
+      <div class="flbl">Họ và tên giáo viên</div>
+      <input type="text" id="inp-name" placeholder="VD: Cô Nguyễn Thị Lan" value="Cô Nguyễn Thị Lan">
+    </div>
+    <div class="field">
+      <div class="flbl">Môn dạy</div>
+      <select id="inp-subject">
+        <option value="Toán học">Toán học</option>
+        <option value="Vật lý">Vật lý</option>
+        <option value="Hóa học">Hóa học</option>
+        <option value="Ngữ văn">Ngữ văn</option>
+        <option value="Tiếng Anh">Tiếng Anh</option>
+        <option value="Lịch sử">Lịch sử</option>
+        <option value="Địa lý">Địa lý</option>
+        <option value="Sinh học">Sinh học</option>
+      </select>
+    </div>
+    <button class="btn-login" onclick="doLogin()">Đăng nhập vào Hệ thống →</button>
+    <div class="login-hint">
+      Demo: Nhập tên và chọn môn học, sau đó nhấn Đăng nhập.<br>Không yêu cầu mật khẩu trong phiên bản mô phỏng này.
+    </div>
+  </div>
+</section>
+
+<!-- =============================================
+     MÀNG HÌNH DASHBOARD
+     ============================================= -->
+<section id="sc-dashboard" class="screen">
+  <div class="app-topbar">
+    <div class="tl">
+      <div class="tb-brand">
+        <div class="tb-logo">🎓</div>
+        <strong>EduSync Pro</strong>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-ctx">Dashboard — <span id="tb-tname">Giáo viên</span></div>
+    </div>
+    <div class="tr">
+      <div class="tb-time" id="tb-time">00:00:00</div>
+      <div class="tb-avatar" id="tb-av">GV</div>
+      <button class="btn-out" onclick="doLogout()">Đăng xuất</button>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div class="dash-grid">
+      <div>
+        <!-- Hero: Tiết học hiện tại -->
+        <div class="hero">
+          <div class="hero-pill"><div class="hdot"></div> Đang diễn ra</div>
+          <h3>Lớp 9A — Toán học</h3>
+          <div class="h-lesson">Phương trình bậc nhất một ẩn – Giải dạng cơ bản</div>
+          <div class="h-curric">Đại số · Chương 2 · Bài 1 · Chương trình Quốc gia</div>
+          <div class="hero-meta">
+            <div class="hm-item"><strong>Tiết 2</strong>Tiết học</div>
+            <div class="hm-item"><strong>07:40 – 08:25</strong>Thời gian</div>
+            <div class="hm-item"><strong>Phòng B-201</strong>Phòng học</div>
+            <div class="hm-item"><strong>40</strong>Học sinh</div>
+          </div>
+          <div class="hero-btns">
+            <button class="btn-h bh-pri" onclick="goToClassroom()">🚀 Vào lớp học</button>
+            <button class="btn-h bh-out" onclick="openModal('mo-stulist')">👥 Danh sách lớp</button>
+            <button class="btn-h bh-out" onclick="openModal('mo-plan')">📋 Kế hoạch dạy</button>
+          </div>
+        </div>
+        <!-- Thống kê nhanh -->
+        <div class="card">
+          <div class="card-hdr">
+            <h3>Tóm tắt hôm nay</h3>
+            <span class="cbadge cb-day">Hôm nay</span>
+          </div>
+          <div class="card-body">
+            <div class="stat-row">
+              <div class="st-tile"><div class="sv" style="color:var(--primary)">4</div><div class="sl">Tiết dạy</div></div>
+              <div class="st-tile"><div class="sv" style="color:var(--green)">40</div><div class="sl">Tổng học sinh</div></div>
+              <div class="st-tile"><div class="sv" style="color:var(--amber)">3</div><div class="sl">Cảnh báo AI</div></div>
+              <div class="st-tile"><div class="sv" style="color:var(--text)">5</div><div class="sl">Tuần trong kỳ</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Lịch dạy -->
+      <div>
+        <div class="card" style="height:100%">
+          <div class="card-hdr">
+            <h3>Thời khóa biểu hôm nay</h3>
+            <span class="cbadge cb-live">Trực tiếp</span>
+          </div>
+          <div class="card-body" style="padding:8px">
+            <div class="sched-list">
+              <div class="sched-item"><div class="sdot sdot-past"></div><div class="si-info"><strong>Lớp 8B — Toán học</strong><small>Tiết 1 · Phòng A-101</small></div><div class="si-time">06:50–07:35</div></div>
+              <div class="sched-item active"><div class="sdot sdot-live"></div><div class="si-info"><strong>Lớp 9A — Toán học</strong><small>Tiết 2 · Phòng B-201</small></div><div class="si-time">07:40–08:25</div></div>
+              <div class="sched-item"><div class="sdot" style="background:var(--border)"></div><div class="si-info"><strong>Nghỉ giữa buổi</strong><small>Họp tổ chuyên môn</small></div><div class="si-time">08:25–09:20</div></div>
+              <div class="sched-item"><div class="sdot sdot-next"></div><div class="si-info"><strong>Lớp 7C — Đại số</strong><small>Tiết 4 · Phòng C-105</small></div><div class="si-time">09:25–10:10</div></div>
+              <div class="sched-item"><div class="sdot sdot-next"></div><div class="si-info"><strong>Lớp 9A — Giải tích cơ bản</strong><small>Tiết 5 · Phòng B-201</small></div><div class="si-time">10:15–11:00</div></div>
+              <div class="sched-item"><div class="sdot" style="background:var(--border)"></div><div class="si-info"><strong>Lớp 10A — Toán học</strong><small>Tiết 7 · Phòng D-301</small></div><div class="si-time">13:00–13:45</div></div>
+              <div class="sched-item"><div class="sdot" style="background:var(--border)"></div><div class="si-info"><strong>Lớp 11B — Thống kê</strong><small>Tiết 8 · Phòng D-305</small></div><div class="si-time">13:50–14:35</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================
+     MÀNG HÌNH LỚP HỌC
+     ============================================= -->
+<section id="sc-classroom" class="screen">
+  <div class="app-topbar">
+    <div class="tl">
+      <div class="tb-brand"><div class="tb-logo">🎓</div><strong>EduSync Pro</strong></div>
+      <div class="tb-sep"></div>
+      <div class="tb-ctx">Lớp học — <span>Lớp 9A · Tiết 2</span></div>
+    </div>
+    <div class="tr">
+      <div class="tb-time" id="tb-time-cls">00:00:00</div>
+      <div class="tb-avatar" id="tb-av-cls">GV</div>
+    </div>
+  </div>
+  <div class="cls-hdr">
+    <div class="ch-info">
+      <h2>Lớp 9A — Toán học · Tiết 2</h2>
+      <div class="ch-sub">Phòng B-201 · 07:40 – 08:25 · GV: <span id="ch-teacher">—</span></div>
+      <div class="ch-lesson">📖 Phương trình bậc nhất một ẩn – Giải dạng cơ bản · Đại số Ch.2 Bài 1</div>
+    </div>
+    <div class="att-chips">
+      <div class="chip chip-p">✓ <span id="c-present">0</span> Có mặt</div>
+      <div class="chip chip-a">✗ <span id="c-absent">0</span> Vắng mặt</div>
+      <div class="chip chip-n">○ <span id="c-pending">40</span> Chưa điểm danh</div>
+    </div>
+  </div>
+  <div class="cls-body">
+    <div class="board-row">📋 Bảng viết / Màn chiếu — Phía trước lớp</div>
+    <div class="cls-floor">
+      <div class="seat-block" id="block-left"></div>
+      <div class="aisle"><div class="aisle-line"></div></div>
+      <div class="seat-block" id="block-right"></div>
+    </div>
+    <div class="teacher-desk">🪑 Bàn giáo viên</div>
+
+    <!-- Bảng danh sách học sinh (mini) -->
+    <div class="student-list-panel">
+      <div class="slp-hdr">
+        <h4>📋 Danh sách học sinh lớp 9A</h4>
+        <button class="btn-mc" onclick="openModal('mo-stulist')" style="padding:5px 12px;font-size:11px;">Xem chi tiết →</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="slp-table" id="mini-stu-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Họ và tên</th>
+              <th>Chức vụ</th>
+              <th>Trạng thái</th>
+              <th>Điểm miệng</th>
+              <th>Điểm 15'</th>
+              <th>Điểm 1 tiết</th>
+              <th>ĐTB</th>
+            </tr>
+          </thead>
+          <tbody id="mini-stu-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="cls-toolbar">
+    <button class="btn-tool bt-scan"  onclick="startAIScan()">🤖 Điểm danh bằng AI</button>
+    <button class="btn-tool bt-sec"   onclick="openModal('mo-lesson')">📖 Bài giảng số</button>
+    <button class="btn-tool bt-sec"   onclick="showStats()">📊 Thống kê lớp</button>
+    <button class="btn-tool bt-sec"   onclick="openModal('mo-stulist')">👥 Danh sách</button>
+    <button class="btn-tool bt-back"  onclick="goTo('sc-dashboard')">← Trang chủ</button>
+  </div>
+</section>
+
+<!-- =============================================
+     MODAL: CHI TIẾT HỌC SINH
+     ============================================= -->
+<div class="overlay" id="ov-student">
+  <div class="modal" id="mo-student">
+    <div class="modal-hdr">
+      <div class="mhdr-icon" id="m-icon"></div>
+      <div class="mhdr-info">
+        <h2 id="m-name">—</h2>
+        <p id="m-meta">—</p>
+        <span class="role-tag" id="m-role"></span>
+      </div>
+    </div>
+    <div class="modal-body">
+      <!-- Thông tin cá nhân -->
+      <div class="sec-ttl">Thông tin cá nhân</div>
+      <div class="stu-info-grid" id="m-info-grid"></div>
+
+      <!-- Điểm danh -->
+      <div class="sec-ttl">Điểm danh hôm nay</div>
+      <div class="att-row-m">
+        <label>Trạng thái hiện tại</label>
+        <div class="att-btns">
+          <button class="att-btn ab-p" id="att-p" onclick="setAtt('present')">✓ Có mặt</button>
+          <button class="att-btn ab-a" id="att-a" onclick="setAtt('absent')">✗ Vắng mặt</button>
+        </div>
+      </div>
+
+      <!-- Điểm số -->
+      <div class="sec-ttl">Điểm số học kỳ này</div>
+      <div class="score-grid">
+        <div class="score-row">
+          <label>Điểm miệng</label>
+          <div class="score-r">
+            <div class="sc-disp sc-none" id="sc-oral-d">—</div>
+            <input class="score-inp" type="number" id="sc-oral" min="0" max="10" step="0.5" placeholder="0–10" oninput="updSD('oral')">
+          </div>
+        </div>
+        <div class="score-row">
+          <label>Điểm kiểm tra 15 phút</label>
+          <div class="score-r">
+            <div class="sc-disp sc-none" id="sc-15-d">—</div>
+            <input class="score-inp" type="number" id="sc-15" min="0" max="10" step="0.5" placeholder="0–10" oninput="updSD('15')">
+          </div>
+        </div>
+        <div class="score-row">
+          <label>Điểm kiểm tra 1 tiết</label>
+          <div class="score-r">
+            <div class="sc-disp sc-none" id="sc-test-d">—</div>
+            <input class="score-inp" type="number" id="sc-test" min="0" max="10" step="0.5" placeholder="0–10" oninput="updSD('test')">
+          </div>
+        </div>
+      </div>
+      <!-- Ghi chú AI -->
+      <div class="ai-note" id="m-ai" style="display:none">
+        <div class="an-h">🤖 Nhận xét từ AI</div>
+        <p id="m-ai-txt"></p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-mc" onclick="closeModal('ov-student')">Hủy</button>
+      <button class="btn-mp" onclick="saveStu()">💾 Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<!-- =============================================
+     MODAL: DANH SÁCH LỚP ĐẦY ĐỦ
+     ============================================= -->
+<div class="overlay" id="ov-stulist">
+  <div class="modal" id="mo-stulist">
+    <div class="modal-hdr">
+      <div class="mhdr-icon" style="background:#EFF6FF">👥</div>
+      <div class="mhdr-info">
+        <h2>Danh sách học sinh — Lớp 9A</h2>
+        <p>Năm học 2024–2025 · Giáo viên chủ nhiệm: Cô Nguyễn Thị Lan</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div style="overflow-x:auto;">
+        <table class="sl-table" id="full-stu-table">
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Họ và tên</th>
+              <th>Ngày sinh</th>
+              <th>Chức vụ</th>
+              <th>Địa chỉ</th>
+              <th>Điểm TBC</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody id="full-stu-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-mc" onclick="closeModal('ov-stulist')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- =============================================
+     MODAL: THỐNG KÊ LỚP
+     ============================================= -->
+<div class="overlay" id="ov-stats">
+  <div class="modal" id="mo-stats">
+    <div class="modal-hdr">
+      <div class="mhdr-icon" style="background:#EFF6FF">📊</div>
+      <div class="mhdr-info">
+        <h2>Thống kê lớp học</h2>
+        <p>Lớp 9A — Toán học — Tiết 2</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="stats-grid">
+        <div class="st-card"><div class="sv" id="st-total" style="color:var(--primary)">40</div><div class="sl">Tổng học sinh</div></div>
+        <div class="st-card"><div class="sv" id="st-pres"  style="color:var(--green)">0</div><div class="sl">Có mặt</div></div>
+        <div class="st-card"><div class="sv" id="st-abs"   style="color:var(--red)">0</div><div class="sl">Vắng mặt</div></div>
+        <div class="st-card"><div class="sv" id="st-avg"   style="color:var(--amber)">—</div><div class="sl">ĐTB lớp</div></div>
+      </div>
+      <div class="pb-wrap">
+        <div class="pb-lbl"><span>Tỉ lệ chuyên cần</span><span id="st-rate">0%</span></div>
+        <div class="pb-track"><div class="pb-fill" id="pb-att" style="width:0%;background:var(--green)"></div></div>
+      </div>
+      <div class="pb-wrap">
+        <div class="pb-lbl"><span>Tỉ lệ điểm trung bình (so với 10)</span><span id="st-avg-rate">0%</span></div>
+        <div class="pb-track"><div class="pb-fill" id="pb-score" style="width:0%;background:var(--primary)"></div></div>
+      </div>
+      <div class="low-list">
+        <div class="ll-hdr">⚠ Học sinh cần chú ý (điểm thấp)</div>
+        <div id="ll-body"></div>
+      </div>
+      <div class="ai-insight">
+        <h4>🤖 Nhận xét từ AI về tình hình lớp</h4>
+        <div id="ai-ins-body"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-mc" onclick="closeModal('ov-stats')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- =============================================
+     MODAL: BÀI GIẢNG SỐ
+     ============================================= -->
+<div class="overlay" id="ov-lesson">
+  <div class="modal" id="mo-lesson">
+    <div class="modal-hdr">
+      <div class="mhdr-icon" style="background:#EFF6FF">📖</div>
+      <div class="mhdr-info">
+        <h2>Bài giảng số</h2>
+        <p>Phương trình bậc nhất một ẩn – Giải dạng cơ bản · Chương 2 · Bài 1</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="ls-sec">
+        <h4>🎯 Mục tiêu bài học</h4>
+        <ul class="obj-list">
+          <li>Học sinh nhận biết được phương trình bậc nhất một ẩn.</li>
+          <li>Học sinh vận dụng được quy tắc cân bằng để giải phương trình cơ bản.</li>
+          <li>Học sinh biết kiểm tra nghiệm bằng cách thế lại vào phương trình.</li>
+          <li>Học sinh mô hình hóa được bài toán thực tế thành phương trình bậc nhất.</li>
+        </ul>
+      </div>
+      <div class="ls-sec">
+        <h4>📐 Lý thuyết trọng tâm</h4>
+        <p><strong>Phương trình bậc nhất một ẩn</strong> có dạng chuẩn <strong>ax + b = 0</strong>, với a ≠ 0. Nghiệm tìm bằng cách cô lập ẩn x:</p>
+        <p style="margin-top:8px;font-family:monospace;background:var(--bg);padding:10px;border-radius:var(--r);font-size:13px;">
+          ax + b = 0<br>ax = −b<br>x = −b/a
+        </p>
+        <p style="margin-top:8px;"><strong>Quy tắc chuyển vế:</strong> Chuyển một hạng tử từ vế này sang vế kia và đổi dấu của nó. <strong>Quy tắc nhân:</strong> Nhân hoặc chia hai vế với cùng một số khác 0.</p>
+      </div>
+      <div class="ls-sec">
+        <h4>🔢 Bài tập ví dụ</h4>
+        <div class="ex-box">
+          <div class="eq">Ví dụ 1: Giải phương trình 3x − 9 = 0</div>
+          <div class="es">Bước 1: Chuyển vế → 3x = 9<br>Bước 2: Chia hai vế cho 3 → x = 3<br>Kiểm tra: 3(3) − 9 = 0 ✓</div>
+        </div>
+        <div class="ex-box" style="margin-top:7px">
+          <div class="eq">Ví dụ 2: Giải phương trình 2(x + 4) = 14</div>
+          <div class="es">Bước 1: Mở ngoặc → 2x + 8 = 14<br>Bước 2: Chuyển vế → 2x = 6<br>Bước 3: Chia 2 → x = 3<br>Kiểm tra: 2(3 + 4) = 14 ✓</div>
+        </div>
+        <div class="ex-box" style="margin-top:7px">
+          <div class="eq">Ví dụ 3 (Bài toán thực tế): Một số tăng thêm 7 thì bằng 15. Tìm số đó.</div>
+          <div class="es">Đặt ẩn: x + 7 = 15<br>Giải: x = 15 − 7 = 8<br>Đáp số: Số cần tìm là 8.</div>
+        </div>
+      </div>
+      <div class="ls-sec">
+        <h4>📝 Ghi chú cho giáo viên</h4>
+        <p>• Dành 5 phút khởi động: ôn lại bài trước (Biểu thức đại số).<br>
+           • Dùng bảng viết trình bày từng bước Ví dụ 1. Cho học sinh tự làm Ví dụ 2 và 3 theo cặp.<br>
+           • Lỗi phổ biến: học sinh quên áp dụng phép tính cho CẢ HAI VẾ — nhấn mạnh điều này.<br>
+           • Học sinh khá: giới thiệu phương trình có hệ số phân số làm bài mở rộng.<br>
+           • Kiểm tra nhanh: hỏi miệng 3–4 học sinh sau phần lý thuyết. Ghi chú học sinh lúng túng.</p>
+      </div>
+      <div class="lms-note">
+        <p><strong>📌 Ghi chú tích hợp LMS:</strong> Trong hệ thống thực, phần này sẽ nhúng <strong>trình xem PDF trực tiếp</strong> (giáo án từ Google Drive / OneDrive), <strong>video tương tác</strong> (YouTube hoặc video từ hệ thống LMS của trường), và <strong>phiếu bài tập động</strong> từ ngân hàng câu hỏi. Giáo viên có thể chú thích và đẩy nội dung trực tiếp tới máy tính bảng của học sinh qua tính năng phát sóng lớp học.</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-mc" onclick="closeModal('ov-lesson')">Đóng</button>
+      <button class="btn-mp" style="background:var(--accent)">📤 Gửi tới học sinh</button>
+    </div>
+  </div>
+</div>
+
+<!-- =============================================
+     MODAL: KẾ HOẠCH DẠY HỌC
+     ============================================= -->
+<div class="overlay" id="ov-plan">
+  <div class="modal" id="mo-plan">
+    <div class="modal-hdr">
+      <div class="mhdr-icon" style="background:#F0FDF4">📋</div>
+      <div class="mhdr-info">
+        <h2>Kế hoạch bài dạy</h2>
+        <p>Phương trình bậc nhất một ẩn · 45 phút</p>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="plan-phase">
+        <div class="phase-badge pb-intro">Mở đầu<br>5 phút</div>
+        <div class="pi-info"><strong>Kiểm tra bài cũ & Khởi động</strong><p>Ôn lại bài trước (Biểu thức đại số). Hỏi 2–3 học sinh nhắc lại định nghĩa. Kết nối sang bài mới: "Điều gì xảy ra khi một biểu thức bằng một giá trị nào đó?"</p></div>
+      </div>
+      <div class="plan-phase">
+        <div class="phase-badge pb-dev">Hình thành<br>20 phút</div>
+        <div class="pi-info"><strong>Hình thành kiến thức mới</strong><p>Giới thiệu định nghĩa phương trình bậc nhất một ẩn. Trình bày dạng chuẩn ax + b = 0. Hướng dẫn giải 3 ví dụ trên bảng có sự tham gia của học sinh. Nhấn mạnh quy tắc cân bằng phương trình xuyên suốt.</p></div>
+      </div>
+      <div class="plan-phase">
+        <div class="phase-badge pb-prac">Luyện tập<br>15 phút</div>
+        <div class="pi-info"><strong>Luyện tập có hướng dẫn & Tự luyện</strong><p>Học sinh làm 4 bài tập SGK trang 47 (Bài 2.1 a–d) theo cá nhân. Giáo viên đi quanh lớp hỗ trợ. Lớp trưởng thu bài. Kiểm tra chéo bài 1 và 2.</p></div>
+      </div>
+      <div class="plan-phase">
+        <div class="phase-badge pb-close">Kết thúc<br>5 phút</div>
+        <div class="pi-info"><strong>Củng cố & Dặn dò bài về nhà</strong><p>Tóm tắt: "Hôm nay chúng ta giải ax + b = 0 theo 2 bước." Bài về nhà: SGK trang 48, Bài 2.2 (a–f). Dự kiến bài sau: phương trình có ẩn ở cả hai vế.</p></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-mc" onclick="closeModal('ov-plan')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- AI Scan Overlay -->
+<div id="scan-overlay">
+  <div class="scan-card">
+    <div class="scan-rings"><div class="scan-inner">📷</div></div>
+    <h3>AI Nhận diện khuôn mặt</h3>
+    <p id="scan-msg">Đang khởi tạo camera và mô hình nhận diện…</p>
+    <div class="scan-prog"><div class="scan-bar" id="scan-bar" style="width:0%"></div></div>
+    <div class="scan-step" id="scan-step">Bước 1/5</div>
+    <div class="scan-rec" id="scan-rec">✓ Đã nhận diện: <span id="scan-count">0</span> học sinh</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- =============================================
+     JAVASCRIPT
+     ============================================= -->
+<script>
+"use strict";
+
+/* =========================
+   GLOBAL STATE & DATA
+========================= */
+
+const COLORS = [
+  ['#DBEAFE','#1D4ED8'],['#D1FAE5','#065F46'],['#EDE9FE','#5B21B6'],
+  ['#FEF3C7','#92400E'],['#FCE7F3','#9D174D'],['#ECFDF5','#047857'],
+  ['#FFF7ED','#9A3412'],['#F0F9FF','#0369A1'],
+];
+function palette(id){ return COLORS[(id-1) % COLORS.length]; }
+function rndScore(min=6,max=10){ return +(Math.random()*(max-min)+min).toFixed(1); }
+
+// Lý do cảnh báo AI (tiếng Việt)
+const AI_REASONS = [
+  'Học sinh vắng mặt 4 buổi liên tiếp trong 2 tuần gần đây. Đề xuất giáo viên liên hệ phụ huynh.',
+  'Điểm trung bình giảm 1,8 điểm so với tháng trước. Cần theo dõi sát.',
+  'Chưa có điểm kiểm tra trong 3 tuần — có thể đã bỏ lỡ buổi kiểm tra.',
+  'Xu hướng điểm số giảm đều trong 4 tuần gần nhất.',
+  'Điểm miệng thấp hơn đáng kể so với điểm bài viết — có thể thiếu tự tin.',
+  'Tỉ lệ hoàn thành bài tập về nhà giảm xuống dưới 50%.',
+];
+
+/*
+ * DANH SÁCH 40 HỌC SINH CỐ ĐỊNH — LỚP 9A
+ * (Trong hệ thống thực: tải từ API GET /api/classes/{classId}/students)
+ * Mỗi học sinh có: id, họ tên, ngày sinh, địa chỉ, chức vụ, điểm, cờ AI
+ */
+const STUDENT_DATA = [
+  // id, họ tên, ngày sinh, địa chỉ, chức vụ
+  [1,  'Nguyễn Minh Anh',    '12/03/2010', '15 Trần Phú, Q.Hải Châu, Đà Nẵng',         'leader'],
+  [2,  'Trần Thị Bảo Châu',  '05/07/2010', '82 Nguyễn Văn Linh, Q.Thanh Khê, Đà Nẵng', 'normal'],
+  [3,  'Lê Hoàng Duy',       '22/01/2010', '210 Lê Duẩn, Q.Hải Châu, Đà Nẵng',         'vice'],
+  [4,  'Phạm Ngọc Hà',       '30/09/2010', '47 Hùng Vương, Q.Hải Châu, Đà Nẵng',       'normal'],
+  [5,  'Hoàng Văn Hùng',     '14/04/2010', '56 Ông Ích Khiêm, Q.Thanh Khê, Đà Nẵng',   'normal'],
+  [6,  'Phan Thị Thu Lan',   '08/11/2010', '33 Điện Biên Phủ, Q.Thanh Khê, Đà Nẵng',   'normal'],
+  [7,  'Vũ Đức Long',        '19/06/2010', '128 Núi Thành, Q.Hải Châu, Đà Nẵng',        'normal'],
+  [8,  'Đặng Thị Mỹ Linh',  '03/02/2010', '74 Phan Đình Phùng, Q.Hải Châu, Đà Nẵng',  'vice'],
+  [9,  'Bùi Văn Nam',        '27/08/2010', '91 Lý Tự Trọng, Q.Thanh Khê, Đà Nẵng',     'normal'],
+  [10, 'Đỗ Thị Ngân',        '16/05/2010', '63 Trường Chinh, Q.Sơn Trà, Đà Nẵng',       'normal'],
+  [11, 'Hồ Quang Khải',      '07/12/2010', '25 Nguyễn Chí Thanh, Q.Sơn Trà, Đà Nẵng',  'normal'],
+  [12, 'Ngô Thị Kim Ngọc',   '24/03/2010', '109 Bạch Đằng, Q.Hải Châu, Đà Nẵng',       'normal'],
+  [13, 'Dương Anh Khoa',     '11/07/2010', '42 Quang Trung, Q.Hải Châu, Đà Nẵng',       'normal'],
+  [14, 'Lý Thị Phương Linh', '29/01/2010', '87 Hoàng Diệu, Q.Hải Châu, Đà Nẵng',       'normal'],
+  [15, 'Nguyễn Văn Phúc',    '18/09/2010', '31 Lê Lợi, Q.Hải Châu, Đà Nẵng',           'normal'],
+  [16, 'Trần Thị Quỳnh Anh', '06/06/2010', '55 Trần Bình Trọng, Q.Cẩm Lệ, Đà Nẵng',   'normal'],
+  [17, 'Lê Minh Quân',       '13/02/2010', '76 Nguyễn Tất Thành, Q.Hải Châu, Đà Nẵng', 'normal'],
+  [18, 'Phạm Thị Thu Sang',  '20/10/2010', '14 Tôn Đức Thắng, Q.Liên Chiểu, Đà Nẵng',  'normal'],
+  [19, 'Hoàng Đình Thắng',   '09/04/2010', '38 Hà Huy Tập, Q.Thanh Khê, Đà Nẵng',      'normal'],
+  [20, 'Phan Thị Thảo',      '26/08/2010', '52 Ngô Quyền, Q.Sơn Trà, Đà Nẵng',         'normal'],
+  [21, 'Vũ Hoàng Tuấn',      '02/12/2010', '67 Trần Quý Cáp, Q.Hải Châu, Đà Nẵng',     'normal'],
+  [22, 'Đặng Thị Uyên',      '15/05/2010', '23 Lý Thường Kiệt, Q.Thanh Khê, Đà Nẵng',  'normal'],
+  [23, 'Bùi Quốc Vĩnh',      '31/01/2010', '95 Hoàng Văn Thụ, Q.Hải Châu, Đà Nẵng',    'normal'],
+  [24, 'Đỗ Thị Xuân',        '17/07/2010', '44 Lê Thanh Nghị, Q.Ngũ Hành Sơn, Đà Nẵng','normal'],
+  [25, 'Hồ Văn Yên',         '08/03/2010', '113 Chu Văn An, Q.Hải Châu, Đà Nẵng',       'normal'],
+  [26, 'Ngô Thị Ánh',        '21/09/2010', '36 Phú Lộc, Q.Thanh Khê, Đà Nẵng',          'normal'],
+  [27, 'Dương Minh Đức',     '04/06/2010', '78 Trần Phú, Q.Liên Chiểu, Đà Nẵng',        'normal'],
+  [28, 'Lý Thị Thu Hằng',    '28/02/2010', '29 Đống Đa, Q.Hải Châu, Đà Nẵng',           'normal'],
+  [29, 'Nguyễn Trọng Hiếu',  '12/10/2010', '61 Trần Thị Lý, Q.Hải Châu, Đà Nẵng',      'normal'],
+  [30, 'Trần Thị Hoa',       '07/04/2010', '83 Nguyễn Hữu Thọ, Q.Cẩm Lệ, Đà Nẵng',    'normal'],
+  [31, 'Lê Văn Khánh',       '23/12/2010', '17 Tô Hiệu, Q.Thanh Khê, Đà Nẵng',          'normal'],
+  [32, 'Phạm Thị Lan Hương',  '10/08/2010', '49 Hàm Nghi, Q.Hải Châu, Đà Nẵng',        'normal'],
+  [33, 'Hoàng Văn Lâm',      '16/05/2010', '102 Lê Văn Hiến, Q.Ngũ Hành Sơn, Đà Nẵng', 'normal'],
+  [34, 'Phan Thị Mai',       '01/01/2010', '57 Thái Phiên, Q.Hải Châu, Đà Nẵng',        'normal'],
+  [35, 'Vũ Thị Ngọc Trâm',   '19/06/2010', '34 Đà Nẵng, Q.Sơn Trà, Đà Nẵng',           'normal'],
+  [36, 'Đặng Hoàng Phát',    '05/11/2010', '71 Trưng Nữ Vương, Q.Hải Châu, Đà Nẵng',   'normal'],
+  [37, 'Bùi Thị Thanh Trúc', '27/03/2010', '18 Pasteur, Q.Hải Châu, Đà Nẵng',           'normal'],
+  [38, 'Đỗ Quang Vinh',      '14/09/2010', '86 Lê Hồng Phong, Q.Thanh Khê, Đà Nẵng',   'normal'],
+  [39, 'Hồ Thị Yến Nhi',     '25/07/2010', '43 Hải Phòng, Q.Hải Châu, Đà Nẵng',         'normal'],
+  [40, 'Ngô Đình Tùng',      '11/02/2010', '90 Ngô Thì Nhậm, Q.Hải Châu, Đà Nẵng',     'normal'],
+];
+
+// Khởi tạo mảng học sinh với điểm số và cờ AI
+const students = STUDENT_DATA.map(([id, name, dob, address, role]) => ({
+  id, name, dob, address, role,
+  att: 'pending',
+  scores: {
+    oral:  Math.random() < 0.65 ? rndScore() : null,
+    min15: Math.random() < 0.55 ? rndScore() : null,
+    test:  Math.random() < 0.70 ? rndScore() : null,
+  },
+  aiFlag:   Math.random() < 0.12,
+  aiReason: null,
+}));
+
+// Gán lý do cảnh báo AI cho học sinh bị đánh dấu
+students.filter(s => s.aiFlag).forEach((s, i) => {
+  s.aiReason = AI_REASONS[i % AI_REASONS.length];
+});
+
+let currentStuId   = null;
+let teacherName    = 'Cô Nguyễn Thị Lan';
+let teacherSubject = 'Toán học';
+
+
+/* =========================
+   AUTHENTICATION (XÁC THỰC)
+========================= */
+
+function doLogin(){
+  const name = document.getElementById('inp-name').value.trim();
+  if(!name){ showToast('Vui lòng nhập tên giáo viên', 'warn'); return; }
+  teacherName    = name;
+  teacherSubject = document.getElementById('inp-subject').value;
+
+  document.getElementById('tb-tname').textContent  = teacherName;
+  document.getElementById('tb-av').textContent      = teacherName.charAt(0).toUpperCase();
+  document.getElementById('tb-av-cls').textContent  = teacherName.charAt(0).toUpperCase();
+  document.getElementById('ch-teacher').textContent = teacherName;
+
+  goTo('sc-dashboard');
+  startClock();
+}
+
+function doLogout(){ goTo('sc-login'); }
+
+
+/* =========================
+   DASHBOARD LOGIC
+========================= */
+
+function startClock(){
+  function tick(){
+    const n = new Date();
+    const t = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+    const e1 = document.getElementById('tb-time');
+    const e2 = document.getElementById('tb-time-cls');
+    if(e1) e1.textContent = t;
+    if(e2) e2.textContent = t;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+function pad(n){ return String(n).padStart(2,'0'); }
+
+
+/* =========================
+   CLASSROOM RENDERING (HIỂN THỊ LỚP HỌC)
+========================= */
+
+function goToClassroom(){
+  buildSeatingChart();
+  renderMiniStudentTable();
+  goTo('sc-classroom');
+}
+
+function buildSeatingChart(){
+  const lb = document.getElementById('block-left');
+  const rb = document.getElementById('block-right');
+  lb.innerHTML = rb.innerHTML = '';
+
+  const ROWS = 5, HALF = 4;
+  let idx = 0;
+  for(let r = 0; r < ROWS; r++){
+    const lr = document.createElement('div'); lr.className = 'seat-row';
+    for(let c = 0; c < HALF; c++) lr.appendChild(mkSeat(students[idx++]));
+    lb.appendChild(lr);
+
+    const rr = document.createElement('div'); rr.className = 'seat-row';
+    for(let c = 0; c < HALF; c++) rr.appendChild(mkSeat(students[idx++]));
+    rb.appendChild(rr);
+  }
+  updateChips();
+}
+
+function mkSeat(stu){
+  const [bg, fg] = palette(stu.id);
+  const init = stu.name.split(' ').slice(-2).map(w=>w[0]).join('').toUpperCase();
+  const d = document.createElement('div');
+  // Giữ đủ 3 class: seat-card + trạng thái điểm danh + chức vụ
+  d.className = `seat-card ${stu.att} role-${stu.role}`;
+  d.id = `seat-${stu.id}`;
+  d.onclick = () => openStudentModal(stu.id);
+
+  // Badge chức vụ nhỏ hiển thị góc trên trái
+  const roleBadge = stu.role === 'leader'
+    ? `<div class="seat-role-badge">Lớp trưởng</div>`
+    : stu.role === 'vice'
+    ? `<div class="seat-role-badge">Lớp phó</div>`
+    : '';
+
+  d.innerHTML = `
+    ${roleBadge}
+    <div class="seat-ind si-${stu.att}"></div>
+    <div class="seat-av" style="background:${bg};color:${fg}">${init}</div>
+    <div class="seat-name">${shortName(stu.name)}</div>
+    <div class="seat-no">HS#${stu.id}</div>
+  `;
+  return d;
+}
+
+function shortName(n){
+  const p = n.split(' ');
+  return p.length <= 2 ? n : p[0] + ' ' + p[p.length-1];
+}
+
+function refreshSeat(id){
+  const stu = students.find(s=>s.id===id);
+  if(!stu) return;
+  const el = document.getElementById(`seat-${id}`);
+  if(!el) return;
+  // Cập nhật class đầy đủ: giữ role, cập nhật trạng thái điểm danh
+  el.className = `seat-card ${stu.att} role-${stu.role}`;
+  el.querySelector('.seat-ind').className = `seat-ind si-${stu.att}`;
+}
+
+function updateChips(){
+  const pr = students.filter(s=>s.att==='present').length;
+  const ab = students.filter(s=>s.att==='absent').length;
+  const pe = students.filter(s=>s.att==='pending').length;
+  document.getElementById('c-present').textContent = pr;
+  document.getElementById('c-absent').textContent  = ab;
+  document.getElementById('c-pending').textContent = pe;
+}
+
+/* Bảng danh sách mini trong trang lớp học */
+function renderMiniStudentTable(){
+  const tbody = document.getElementById('mini-stu-body');
+  tbody.innerHTML = '';
+  students.forEach(stu => {
+    const [bg, fg] = palette(stu.id);
+    const avg = calcAvg(stu);
+    const attDot = stu.att === 'present' ? 'var(--green)' : stu.att === 'absent' ? 'var(--red)' : '#D1D5DB';
+    const attTxt = stu.att === 'present' ? 'Có mặt' : stu.att === 'absent' ? 'Vắng' : 'Chưa ĐD';
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr onclick="openStudentModal(${stu.id})">
+        <td>${stu.id}</td>
+        <td>
+          <span class="stu-mini-av" style="background:${bg};color:${fg}">
+            ${stu.name.split(' ').slice(-2).map(w=>w[0]).join('').toUpperCase()}
+          </span>${stu.name}
+          ${stu.aiFlag ? '<span title="AI cảnh báo" style="color:var(--amber);font-size:11px">⚠</span>' : ''}
+        </td>
+        <td>${roleTxt(stu.role)}</td>
+        <td><span class="att-dot-sm" style="background:${attDot}"></span>${attTxt}</td>
+        <td>${scorePill(stu.scores.oral)}</td>
+        <td>${scorePill(stu.scores.min15)}</td>
+        <td>${scorePill(stu.scores.test)}</td>
+        <td>${avg !== null ? `<span class="score-pill ${avgClass(avg)}">${avg.toFixed(1)}</span>` : '<span class="score-pill sp-none">—</span>'}</td>
+      </tr>
+    `);
+  });
+}
+
+/* Bảng danh sách đầy đủ trong modal */
+function renderFullStudentTable(){
+  const tbody = document.getElementById('full-stu-body');
+  tbody.innerHTML = '';
+  students.forEach(stu => {
+    const [bg, fg] = palette(stu.id);
+    const avg = calcAvg(stu);
+    const attDot = stu.att === 'present' ? 'var(--green)' : stu.att === 'absent' ? 'var(--red)' : '#D1D5DB';
+    const attTxt = stu.att === 'present' ? 'Có mặt' : stu.att === 'absent' ? 'Vắng mặt' : 'Chưa ĐD';
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr class="clickable" onclick="openStudentModal(${stu.id});closeModal('ov-stulist');">
+        <td>${stu.id}</td>
+        <td>
+          <span class="stu-mini-av" style="background:${bg};color:${fg}">
+            ${stu.name.split(' ').slice(-2).map(w=>w[0]).join('').toUpperCase()}
+          </span>${stu.name}
+          ${stu.aiFlag ? '&nbsp;<span title="AI cảnh báo" style="color:var(--amber);font-size:11px">⚠</span>' : ''}
+        </td>
+        <td style="color:var(--muted);font-size:11px">${stu.dob}</td>
+        <td>${roleTxt(stu.role)}</td>
+        <td style="max-width:160px;font-size:11px;color:var(--muted)">${stu.address}</td>
+        <td>${avg !== null ? `<span class="score-pill ${avgClass(avg)}">${avg.toFixed(1)}</span>` : '<span class="score-pill sp-none">—</span>'}</td>
+        <td><span class="att-dot-sm" style="background:${attDot}"></span>${attTxt}</td>
+      </tr>
+    `);
+  });
+}
+
+function roleTxt(role){
+  if(role==='leader') return '<span class="role-tag rt-leader" style="padding:2px 8px">⭐ Lớp trưởng</span>';
+  if(role==='vice')   return '<span class="role-tag rt-vice"   style="padding:2px 8px">🔹 Lớp phó</span>';
+  return '<span style="font-size:12px;color:var(--muted)">Học sinh</span>';
+}
+
+function scorePill(v){
+  if(v===null||v===undefined) return '<span class="score-pill sp-none">—</span>';
+  const cls = v>=8?'sp-good':v>=5?'sp-mid':'sp-poor';
+  return `<span class="score-pill ${cls}">${v}</span>`;
+}
+function calcAvg(stu){
+  const arr = [stu.scores.oral, stu.scores.min15, stu.scores.test].filter(v=>v!==null);
+  return arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null;
+}
+function avgClass(v){ return v>=8?'sp-good':v>=5?'sp-mid':'sp-poor'; }
+
+
+/* =========================
+   AI ATTENDANCE SIMULATION (MÔ PHỎNG ĐIỂM DANH AI)
+========================= */
+
+/**
+ * recognizeFace()
+ *
+ * HÀM AI MÔ PHỎNG — Trong hệ thống thực sẽ thực hiện:
+ *   1. [ĐẦU VÀO CAMERA]   Nhận luồng video từ camera thiết bị
+ *                         qua WebRTC MediaDevices.getUserMedia()
+ *   2. [PHÁT HIỆN MẶT]    Chạy MTCNN hoặc RetinaFace trên từng frame
+ *                         để xác định tọa độ tất cả khuôn mặt trong cảnh
+ *   3. [TRÍCH XUẤT ĐẶC TRƯNG] Đưa từng khuôn mặt qua mô hình ArcFace / FaceNet
+ *                         để lấy vector embedding 512 chiều
+ *   4. [SO KHỚP CSDL]     Truy vấn Vector DB (ChromaDB / Qdrant)
+ *                         bằng cosine similarity: tìm embedding gần nhất
+ *   5. [KIỂM TRA NGƯỠNG]  Chỉ chấp nhận kết quả khi độ tương đồng > 0,82
+ *   6. [TRẢ KẾT QUẢ]      Trả về mảng studentId đã khớp + điểm tin cậy
+ *
+ * @returns {number[]} Mảng ID học sinh được nhận diện
+ */
+function recognizeFace(){
+  // Mô phỏng: tỉ lệ nhận diện ~90–95% (thực tế: 85–98%)
+  return students.filter(()=>Math.random()>0.07).map(s=>s.id);
+}
+
+function startAIScan(){
+  const overlay = document.getElementById('scan-overlay');
+  const bar     = document.getElementById('scan-bar');
+  const msg     = document.getElementById('scan-msg');
+  const stepEl  = document.getElementById('scan-step');
+  const countEl = document.getElementById('scan-count');
+  const recEl   = document.getElementById('scan-rec');
+
+  overlay.classList.add('open');
+  recEl.style.display = 'none';
+  students.forEach(s=>{ const el=document.getElementById(`seat-${s.id}`); if(el) el.classList.add('scanning'); });
+
+  const steps = [
+    [12,  'Đang kết nối camera phòng học…',             'Bước 1/5 — Khởi tạo camera'],
+    [28,  'Phát hiện khuôn mặt trong khung hình (MTCNN)…','Bước 2/5 — Phát hiện khuôn mặt'],
+    [50,  'Trích xuất đặc trưng khuôn mặt (ArcFace)…',  'Bước 3/5 — Trích xuất embedding'],
+    [75,  'So khớp với cơ sở dữ liệu học sinh…',        'Bước 4/5 — Tìm kiếm trong CSDL'],
+    [90,  'Xác nhận kết quả & áp dụng ngưỡng…',         'Bước 5/5 — Kiểm tra ngưỡng'],
+    [100, 'Điểm danh hoàn tất!',                        'Hoàn thành ✓'],
+  ];
+
+  let i = 0;
+  function next(){
+    if(i >= steps.length){
+      // ─── GỌI HÀM AI MÔ PHỎNG ───────────────────────────────────
+      const recognized = recognizeFace();
+      // ─────────────────────────────────────────────────────────────
+
+      students.forEach(s => s.att = 'absent');
+      recognized.forEach(id => { const s=students.find(x=>x.id===id); if(s) s.att='present'; });
+      students.forEach(s=>{ const el=document.getElementById(`seat-${s.id}`); if(el) el.classList.remove('scanning'); refreshSeat(s.id); });
+      updateChips();
+      renderMiniStudentTable();
+
+      countEl.textContent = recognized.length;
+      recEl.style.display = 'block';
+      setTimeout(()=>{
+        overlay.classList.remove('open');
+        const ab = students.filter(s=>s.att==='absent').length;
+        showToast(`🤖 Điểm danh AI hoàn tất — ${recognized.length} có mặt, ${ab} vắng`, 'success');
+      }, 900);
+      return;
+    }
+    const [pct, message, step] = steps[i++];
+    bar.style.width = pct+'%';
+    msg.textContent   = message;
+    stepEl.textContent = step;
+    setTimeout(next, 480 + Math.random()*220);
+  }
+  next();
+}
+
+
+/* =========================
+   STUDENT MANAGEMENT (QUẢN LÝ HỌC SINH)
+========================= */
+
+function openStudentModal(stuId){
+  const stu = students.find(s=>s.id===stuId);
+  if(!stu) return;
+  currentStuId = stuId;
+
+  const [bg, fg] = palette(stu.id);
+  const icon = document.getElementById('m-icon');
+  icon.style.cssText = `background:${bg};color:${fg};`;
+  icon.textContent   = stu.name.split(' ').slice(-2).map(w=>w[0]).join('').toUpperCase();
+
+  document.getElementById('m-name').textContent = stu.name;
+  document.getElementById('m-meta').textContent = `Lớp 9A · Học sinh #${stu.id} · ${teacherSubject}`;
+
+  const rb = document.getElementById('m-role');
+  if(stu.role==='leader'){ rb.className='role-tag rt-leader'; rb.textContent='⭐ Lớp trưởng'; }
+  else if(stu.role==='vice'){ rb.className='role-tag rt-vice'; rb.textContent='🔹 Lớp phó'; }
+  else { rb.className='role-tag rt-normal'; rb.textContent='Học sinh'; }
+
+  // Thông tin cá nhân mở rộng
+  document.getElementById('m-info-grid').innerHTML = `
+    <div class="stu-info-item"><div class="sii-label">Ngày sinh</div><div class="sii-value">${stu.dob}</div></div>
+    <div class="stu-info-item"><div class="sii-label">Mã học sinh</div><div class="sii-value">9A-${String(stu.id).padStart(3,'0')}</div></div>
+    <div class="stu-info-item" style="grid-column:1/-1"><div class="sii-label">Địa chỉ</div><div class="sii-value" style="font-size:12px">${stu.address}</div></div>
+  `;
+
+  document.getElementById('att-p').classList.toggle('active', stu.att==='present');
+  document.getElementById('att-a').classList.toggle('active', stu.att==='absent');
+
+  const ss = (id, val) => { document.getElementById(`sc-${id}`).value = val??''; setSdisp(id, val); };
+  ss('oral', stu.scores.oral);
+  ss('15',   stu.scores.min15);
+  ss('test', stu.scores.test);
+
+  const aiEl = document.getElementById('m-ai');
+  if(stu.aiFlag && stu.aiReason){
+    document.getElementById('m-ai-txt').textContent = stu.aiReason;
+    aiEl.style.display = 'block';
+  } else { aiEl.style.display = 'none'; }
+
+  // Truyền đúng id của thẻ .modal (mo-student), không phải overlay (ov-student)
+  openModal('mo-student');
+}
+
+function setAtt(status){
+  document.getElementById('att-p').classList.toggle('active', status==='present');
+  document.getElementById('att-a').classList.toggle('active', status==='absent');
+  const stu = students.find(s=>s.id===currentStuId);
+  if(stu){ stu.att=status; refreshSeat(stu.id); updateChips(); renderMiniStudentTable(); }
+}
+
+function updSD(type){
+  const v = parseFloat(document.getElementById(`sc-${type}`).value);
+  setSdisp(type, isNaN(v)?null:Math.min(10,Math.max(0,v)));
+}
+
+function setSdisp(type, val){
+  const el = document.getElementById(`sc-${type}-d`);
+  if(val===null||val===undefined||val===''){
+    el.textContent='—'; el.className='sc-disp sc-none';
+  } else {
+    el.textContent=val;
+    el.className=`sc-disp ${val>=8?'sc-good':val>=5?'sc-mid':'sc-poor'}`;
+  }
+}
+
+function saveStu(){
+  const stu = students.find(s=>s.id===currentStuId);
+  if(!stu) return;
+  const parse = id => { const v=parseFloat(document.getElementById(`sc-${id}`).value); return isNaN(v)?null:+Math.min(10,Math.max(0,v)).toFixed(1); };
+  stu.scores.oral  = parse('oral');
+  stu.scores.min15 = parse('15');
+  stu.scores.test  = parse('test');
+  refreshSeat(stu.id);
+  updateChips();
+  renderMiniStudentTable();
+  closeModal('ov-student');
+  showToast(`✓ Đã lưu — ${stu.name}`, 'success');
+}
+
+
+/* =========================
+   STATISTICS & ANALYTICS (THỐNG KÊ & PHÂN TÍCH)
+========================= */
+
+function showStats(){
+  const present = students.filter(s=>s.att==='present').length;
+  const absent  = students.filter(s=>s.att==='absent').length;
+  const total   = students.length;
+  const attRate = total>0?((present/total)*100).toFixed(1):0;
+
+  const allScores = students.flatMap(s=>[s.scores.oral,s.scores.min15,s.scores.test].filter(v=>v!==null));
+  const avg = allScores.length?(allScores.reduce((a,b)=>a+b,0)/allScores.length).toFixed(2):null;
+  const avgRate = avg?((avg/10)*100).toFixed(1):0;
+
+  document.getElementById('st-total').textContent = total;
+  document.getElementById('st-pres').textContent  = present;
+  document.getElementById('st-abs').textContent   = absent;
+  document.getElementById('st-avg').textContent   = avg??'—';
+  document.getElementById('st-rate').textContent  = attRate+'%';
+  document.getElementById('st-avg-rate').textContent = avgRate+'%';
+  document.getElementById('pb-att').style.width   = attRate+'%';
+  document.getElementById('pb-score').style.width = avgRate+'%';
+
+  const lowStus = students.filter(s=>{
+    const sc=[s.scores.oral,s.scores.min15,s.scores.test].filter(v=>v!==null);
+    if(!sc.length) return false;
+    return sc.reduce((a,b)=>a+b,0)/sc.length < 6.5;
+  }).slice(0,8);
+
+  const llBody = document.getElementById('ll-body');
+  if(!lowStus.length){
+    llBody.innerHTML='<div class="ll-item" style="color:var(--green)">✓ Không có học sinh nào bị gắn cờ điểm thấp.</div>';
+  } else {
+    llBody.innerHTML = lowStus.map(s=>{
+      const sc=[s.scores.oral,s.scores.min15,s.scores.test].filter(v=>v!==null);
+      const a=sc.length?(sc.reduce((x,y)=>x+y,0)/sc.length).toFixed(1):'—';
+      return `<div class="ll-item"><span>${s.name}</span><span class="ll-score">ĐTB: ${a}</span></div>`;
+    }).join('');
+  }
+
+  // Nhận xét AI (trong thực tế: sinh ra từ mô hình ML phân tích xu hướng dữ liệu nhiều tuần)
+  const lines = [];
+  if(present < total*0.8) lines.push(`Tỉ lệ chuyên cần dưới 80% — nên liên hệ phụ huynh học sinh vắng.`);
+  if(avg && avg < 7)       lines.push(`ĐTB lớp (${avg}) thấp hơn mục tiêu 7.0 — cân nhắc tiết ôn tập.`);
+  if(lowStus.length>=3)    lines.push(`${lowStus.length} học sinh học dưới ngưỡng — đề xuất nhóm hỗ trợ.`);
+  if(present >= total*0.95) lines.push(`Chuyên cần xuất sắc (≥95%) — tín hiệu tích cực về môi trường học.`);
+  const flagged = students.filter(s=>s.aiFlag).length;
+  if(flagged>0) lines.push(`AI đã đánh dấu ${flagged} học sinh dựa trên xu hướng học tập nhiều tuần.`);
+  lines.push(`Cửa sổ kiểm tra tiếp theo: đề xuất hỏi miệng nhóm có điểm thấp nhất.`);
+
+  document.getElementById('ai-ins-body').innerHTML = lines.map(l=>`<div class="ins-item">${l}</div>`).join('');
+  openModal('mo-stats');
+}
+
+
+/* =========================
+   UI UTILITIES (MODAL, TOAST, ĐIỀU HƯỚNG)
+========================= */
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/**
+ * openModal(moId) — nhận vào id của thẻ .modal (bắt đầu bằng 'mo-')
+ * Tìm thẻ .overlay tương ứng (bắt đầu bằng 'ov-') và add class 'open'
+ */
+function openModal(moId){
+  if(moId === 'mo-stulist') renderFullStudentTable();
+  // Chuyển 'mo-xxx' → 'ov-xxx' để tìm overlay wrapper
+  const ovId = moId.replace(/^mo-/, 'ov-');
+  const el = document.getElementById(ovId);
+  if(el) el.classList.add('open');
+  else console.warn('openModal: không tìm thấy overlay với id =', ovId);
+}
+
+function closeModal(ovId){
+  const el = document.getElementById(ovId);
+  if(el) el.classList.remove('open');
+}
+
+document.querySelectorAll('.overlay').forEach(ov=>{
+  ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('open'); });
+});
+
+let _tt;
+function showToast(msg, type='info'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`toast ${type}`;
+  t.classList.add('show');
+  clearTimeout(_tt);
+  _tt=setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>
